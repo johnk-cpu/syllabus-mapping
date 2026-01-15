@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Syllabus Mapper</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .upload-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .upload-box {
+            border: 3px dashed #667eea;
+            border-radius: 12px;
+            padding: 40px;
+            background: #f8f9ff;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-box:hover {
+            border-color: #764ba2;
+            background: #f0f2ff;
+        }
+        
+        .upload-box.dragover {
+            border-color: #764ba2;
+            background: #e8ebff;
+            transform: scale(1.02);
+        }
+        
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        
+        .upload-text {
+            font-size: 18px;
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .upload-subtext {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        input[type="file"] {
+            display: none;
+        }
+        
+        .api-key-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #fff9e6;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .api-key-section h3 {
+            color: #f57c00;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .api-key-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .api-key-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .results {
+            display: none;
+        }
+        
+        .results h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        
+        .mapping-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .mapping-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .mapping-table td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .mapping-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .mapping-table tr:hover {
+            background: #f8f9ff;
+        }
+        
+        .chapter-number {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 16px;
+        }
+        
+        .chapter-title {
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .syllabus-mapping {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .explanation {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f0f7ff;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .explanation h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .explanation p {
+            color: #555;
+            line-height: 1.6;
+        }
+        
+        .error {
+            display: none;
+            padding: 20px;
+            background: #fee;
+            border-left: 4px solid #f44336;
+            border-radius: 8px;
+            color: #c62828;
+            margin-top: 20px;
+        }
+        
+        .reset-button {
+            margin-top: 30px;
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .reset-button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Syllabus Course Mapper</h1>
+            <p>Upload your syllabus to see how it maps to our Microeconomics course</p>
+        </div>
+        
+        <div class="content">
+            <div class="api-key-section">
+                <h3>⚙️ Setup Required</h3>
+                <p style="margin-bottom: 10px; color: #666; font-size: 14px;">
+                    Enter your Anthropic API key to use this tool. Get one at 
+                    <a href="https://console.anthropic.com" target="_blank" style="color: #667eea;">console.anthropic.com</a>
+                </p>
+                <input type="password" id="apiKey" class="api-key-input" placeholder="sk-ant-api03-...">
+            </div>
+            
+            <div class="upload-section" id="uploadSection">
+                <div class="upload-box" id="uploadBox">
+                    <div class="upload-icon">📄</div>
+                    <div class="upload-text">Click to upload or drag and drop</div>
+                    <div class="upload-subtext">PDF, Word, or Image files accepted</div>
+                </div>
+                <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg">
+            </div>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <div class="loading-text">Analyzing your syllabus...</div>
+            </div>
+            
+            <div class="error" id="error"></div>
+            
+            <div class="results" id="results">
+                <h2>Your Course Mapping</h2>
+                <table class="mapping-table" id="mappingTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Our Chapter</th>
+                            <th style="width: 40%;">Our Chapter Title</th>
+                            <th style="width: 45%;">Your Syllabus Mapping</th>
+                        </tr>
+                    </thead>
+                    <tbody id="mappingBody">
+                    </tbody>
+                </table>
+                
+                <div class="explanation" id="explanation"></div>
+                
+                <button class="reset-button" onclick="resetTool()">Upload Another Syllabus</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Course structure
+        const courseStructure = [
+            { number: 1, title: "Economic Issues and Concepts" },
+            { number: 2, title: "Economic Theories, Data and Graphs" },
+            { number: 3, title: "Demand, Supply and Price" },
+            { number: 4, title: "Price Controls and Market Efficiency" },
+            { number: 5, title: "Elasticity" },
+            { number: 6, title: "Consumer Behaviour" },
+            { number: 7, title: "Producers in the Short Run" },
+            { number: 8, title: "Producers in the Long Run" },
+            { number: 9, title: "Perfect Competition" },
+            { number: 10, title: "Monopoly, Cartels, and Price Discrimination" },
+            { number: 11, title: "Monopolistic Competition and Oligopoly" },
+            { number: 12, title: "Market Failures and Government Interventions" },
+            { number: 13, title: "The Gains from International Trade" },
+            { number: 14, title: "Trade Policy" }
+        ];
+
+        const uploadBox = document.getElementById('uploadBox');
+        const fileInput = document.getElementById('fileInput');
+        const uploadSection = document.getElementById('uploadSection');
+        const loading = document.getElementById('loading');
+        const results = document.getElementById('results');
+        const errorDiv = document.getElementById('error');
+        const apiKeyInput = document.getElementById('apiKey');
+
+        // Load saved API key
+        const savedApiKey = localStorage.getItem('anthropicApiKey');
+        if (savedApiKey) {
+            apiKeyInput.value = savedApiKey;
+        }
+
+        // Save API key when changed
+        apiKeyInput.addEventListener('change', () => {
+            localStorage.setItem('anthropicApiKey', apiKeyInput.value);
+        });
+
+        uploadBox.addEventListener('click', () => fileInput.click());
+
+        uploadBox.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadBox.classList.add('dragover');
+        });
+
+        uploadBox.addEventListener('dragleave', () => {
+            uploadBox.classList.remove('dragover');
+        });
+
+        uploadBox.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadBox.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        async function handleFile(file) {
+            const apiKey = apiKeyInput.value.trim();
+            
+            if (!apiKey) {
+                showError('Please enter your Anthropic API key first.');
+                return;
+            }
+
+            if (!apiKey.startsWith('sk-ant-')) {
+                showError('Invalid API key format. It should start with "sk-ant-"');
+                return;
+            }
+
+            uploadSection.style.display = 'none';
+            loading.style.display = 'block';
+            errorDiv.style.display = 'none';
+
+            try {
+                // Convert file to base64
+                const base64 = await fileToBase64(file);
+                
+                // Determine media type
+                let mediaType;
+                let sourceType;
+                
+                if (file.type === 'application/pdf') {
+                    mediaType = 'application/pdf';
+                    sourceType = 'document';
+                } else if (file.type.startsWith('image/')) {
+                    mediaType = file.type;
+                    sourceType = 'image';
+                } else if (file.name.endsWith('.doc') || file.name.endsWith('.docx')) {
+                    showError('Word documents need to be converted to PDF first. Please save your syllabus as a PDF and upload it.');
+                    resetToUpload();
+                    return;
+                } else {
+                    showError('Unsupported file type. Please upload a PDF or image.');
+                    resetToUpload();
+                    return;
+                }
+
+                // Call Claude API
+                const mapping = await analyzeSyllabus(base64, mediaType, sourceType, apiKey);
+                
+                // Display results
+                displayResults(mapping);
+                
+            } catch (error) {
+                console.error('Error:', error);
+                showError('An error occurred: ' + error.message);
+                resetToUpload();
+            }
+        }
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => {
+                    const base64 = reader.result.split(',')[1];
+                    resolve(base64);
+                };
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        async function analyzeSyllabus(base64Data, mediaType, sourceType, apiKey) {
+            const prompt = `You are analyzing a student's course syllabus to help them map it to our standardized Microeconomics course structure.
+
+Our course has the following 14 chapters:
+${courseStructure.map(ch => `Chapter ${ch.number}: ${ch.title}`).join('\n')}
+
+The student has uploaded their syllabus. Please analyze it and create a mapping that shows:
+1. Which topics/weeks/chapters in THEIR syllabus correspond to which chapters in OUR course
+2. Brief explanations of the mapping when helpful
+
+Please respond in JSON format with this structure:
+{
+  "mappings": [
+    {
+      "ourChapter": 1,
+      "theirContent": "Week 1-2: Introduction to Economics, Scarcity, Opportunity Cost"
+    },
+    {
+      "ourChapter": 2,
+      "theirContent": "Week 3: Models and Graphs in Economics"
+    },
+    ...
+  ],
+  "overallNotes": "Brief explanation of how their syllabus aligns with our course structure, any major differences in ordering, topics that might not have direct equivalents, etc."
+}
+
+Important:
+- If their syllabus doesn't cover one of our chapters, use "theirContent": "Not covered in syllabus"
+- If multiple of their topics map to one of our chapters, include all of them
+- Be flexible with topic names - "Supply and Demand" = "Demand, Supply and Price"
+- Focus on content matching, not the exact order`;
+
+            const response = await fetch('https://api.anthropic.com/v1/messages', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-api-key': apiKey,
+                    'anthropic-version': '2023-06-01'
+                },
+                body: JSON.stringify({
+                    model: 'claude-sonnet-4-20250514',
+                    max_tokens: 4000,
+                    messages: [{
+                        role: 'user',
+                        content: [
+                            {
+                                type: sourceType,
+                                source: {
+                                    type: 'base64',
+                                    media_type: mediaType,
+                                    data: base64Data
+                                }
+                            },
+                            {
+                                type: 'text',
+                                text: prompt
+                            }
+                        ]
+                    }]
+                })
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.error?.message || 'API request failed');
+            }
+
+            const data = await response.json();
+            const textContent = data.content.find(c => c.type === 'text').text;
+            
+            // Extract JSON from the response
+            const jsonMatch = textContent.match(/\{[\s\S]*\}/);
+            if (!jsonMatch) {
+                throw new Error('Could not parse response from Claude');
+            }
+            
+            return JSON.parse(jsonMatch[0]);
+        }
+
+        function displayResults(mapping) {
+            loading.style.display = 'none';
+            results.style.display = 'block';
+
+            const tbody = document.getElementById('mappingBody');
+            tbody.innerHTML = '';
+
+            mapping.mappings.forEach(map => {
+                const chapter = courseStructure.find(ch => ch.number === map.ourChapter);
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><span class="chapter-number">Chapter ${chapter.number}</span></td>
+                    <td><span class="chapter-title">${chapter.title}</span></td>
+                    <td><span class="syllabus-mapping">${map.theirContent}</span></td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            const explanation = document.getElementById('explanation');
+            explanation.innerHTML = `
+                <h3>📋 How to Use This Mapping</h3>
+                <p>${mapping.overallNotes}</p>
+            `;
+        }
+
+        function showError(message) {
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function resetToUpload() {
+            loading.style.display = 'none';
+            uploadSection.style.display = 'block';
+        }
+
+        function resetTool() {
+            results.style.display = 'none';
+            uploadSection.style.display = 'block';
+            fileInput.value = '';
+            errorDiv.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
